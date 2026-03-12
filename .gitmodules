@@ -1,0 +1,6 @@
+[submodule "gello_software"]
+	path = gello_software
+	url = https://github.com/wuphilipp/gello_software.git
+[submodule "gello_software_UR"]
+	path = gello_software_UR
+	url = https://github.com/JemuelStanley47/gello_software_UR.git

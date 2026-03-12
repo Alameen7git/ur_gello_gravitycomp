@@ -1,0 +1,24 @@
+services:
+  gello:
+    container_name: ${CONTAINER_NAME:-gello_${RIG_ID:-000}}
+    build:
+      context: .
+      dockerfile: Dockerfile.gello_jazzy
+    image: gello_jazzy:latest
+    entrypoint: ["/entrypoint_gello.sh"]
+
+    network_mode: "host"
+    privileged: true
+    tty: false
+    restart: "no"
+
+    environment:
+      - CONFIG_FILE=/gello_ws/config/${CONFIG_FILE:-ur_gello.yaml}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-25}
+      - ROS_DISTRO=${ROS_DISTRO:-jazzy}
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_zenoh_cpp}
+      - ROS_AUTOMATIC_DISCOVERY_RANGE=${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}
+
+    volumes:
+      - /dev/serial:/dev/serial:ro
+      - ./config:/gello_ws/config:ro

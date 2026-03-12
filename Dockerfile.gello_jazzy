@@ -1,0 +1,33 @@
+ARG ROS_DISTRO=jazzy
+FROM ros:${ROS_DISTRO}-ros-base
+
+SHELL ["/bin/bash", "-c"]
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      python3-pip \
+      python3-colcon-common-extensions \
+      ros-${ROS_DISTRO}-rmw-zenoh-cpp \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip3 install --no-cache-dir --break-system-packages \
+      pyserial \
+      numpy \
+      pyyaml \
+      dynamixel-sdk
+
+WORKDIR /gello_ws
+
+# Install upstream gello_software ROS2 package (unmodified)
+COPY gello_software/ros2/src /gello_ws/src
+RUN source /opt/ros/${ROS_DISTRO}/setup.bash && \
+    colcon build --packages-select franka_gello_state_publisher --symlink-install
+
+# Overlay: wrapper publisher + config
+COPY wrapper/ /gello_ws/wrapper/
+COPY config/ /gello_ws/config/
+
+COPY entrypoint_gello.sh /entrypoint_gello.sh
+RUN chmod +x /entrypoint_gello.sh
+
+ENTRYPOINT ["/entrypoint_gello.sh"]
