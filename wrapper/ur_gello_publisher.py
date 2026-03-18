@@ -39,7 +39,19 @@ class UrGelloPublisher(Node):
         with open(config_file, "r") as f:
             cfg = yaml.safe_load(f)
 
-        self._side = cfg["side"]
+        robot_type = cfg.get("robot_type", "")
+        side = cfg.get("side", "lead")
+
+        env_ns = os.environ.get("GELLO_TOPIC_NAMESPACE", "").strip().lstrip("/")
+        if env_ns:
+            self._ns = env_ns
+        else:
+            ns_parts = [p for p in [side, robot_type] if p]
+            self._ns = "_".join(ns_parts)
+
+        joint_name_parts = [p for p in [side, robot_type] if p]
+        self._joint_prefix = cfg.get("joint_prefix", "_".join(joint_name_parts))
+
         self._num_arm_joints = cfg["num_arm_joints"]
         self._joint_signs = np.array(cfg["joint_signs"])
         self._assembly_offsets = np.array(cfg["assembly_offsets"])
@@ -62,10 +74,18 @@ class UrGelloPublisher(Node):
             autostart_polling=True,
         )
 
-        self._joint_names = [f"{self._side}_{name}" for name in UR_JOINT_ORDER[:self._num_arm_joints]]
+        self._joint_names = [f"{self._joint_prefix}_{name}" for name in UR_JOINT_ORDER[:self._num_arm_joints]]
 
-        joint_topic = f"/{self._side}/joint_states"
-        gripper_topic = f"/{self._side}/gripper_openness/command"
+        joint_topic = f"/{self._ns}/joint_states"
+        gripper_topic = f"/{self._ns}/gripper_openness/command"
+
+        # #region agent log
+        try:
+            import json, time, urllib.request
+            _dbg = {"sessionId":"28f57a","hypothesisId":"A","location":"ur_gello_publisher.py:__init__","message":"ns_and_joints","data":{"side":side,"robot_type":robot_type,"env_ns":env_ns,"ns":self._ns,"joint_prefix":self._joint_prefix,"joint_names":self._joint_names,"joint_topic":joint_topic},"timestamp":int(time.time()*1000)}
+            urllib.request.urlopen(urllib.request.Request("http://localhost:7245/ingest/1d47f5bc-d47e-4b8e-ac1b-0ad090449f9d",data=json.dumps(_dbg).encode(),headers={"Content-Type":"application/json","X-Debug-Session-Id":"28f57a"}),timeout=2)
+        except Exception: pass
+        # #endregion
 
         self._joint_pub = self.create_publisher(JointState, joint_topic, 10)
         self._gripper_pub = self.create_publisher(Float64, gripper_topic, 10)

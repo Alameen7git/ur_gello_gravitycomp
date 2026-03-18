@@ -14,6 +14,7 @@ services:
 
     environment:
       - CONFIG_FILE=/gello_ws/config/${CONFIG_FILE:-ur_gello.yaml}
+      - GELLO_TOPIC_NAMESPACE=${GELLO_TOPIC_NAMESPACE:-}
       - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-25}
       - ROS_DISTRO=${ROS_DISTRO:-jazzy}
       - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_zenoh_cpp}
@@ -22,3 +23,4 @@ services:
     volumes:
       - /dev/serial:/dev/serial:ro
       - ./config:/gello_ws/config:ro
+      - ./wrapper:/gello_ws/wrapper:ro
