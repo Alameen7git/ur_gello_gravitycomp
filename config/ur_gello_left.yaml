@@ -1,0 +1,12 @@
+robot_type: "gello"
+side: "lead"
+com_port: "/dev/serial/by-id/usb-FTDI_USB__-__Serial_Converter_FTAO4WCM-if00-port0"
+num_arm_joints: 6
+joint_ids: [1, 2, 3, 4, 5, 6]
+joint_signs: [1, 1, -1, 1, 1, 1]
+gripper: true
+gripper_joint_id: 7
+assembly_offsets: [0.0, 4.712, 1.571, 1.571, 0.0, 4.712]
+gripper_range_rad: [2.77856, 3.50931]
+baudrate: 57600
+publish_rate_hz: 100
