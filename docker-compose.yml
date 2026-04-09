@@ -13,14 +13,14 @@ services:
     restart: "no"
 
     environment:
-      - CONFIG_FILE=/gello_ws/config/${CONFIG_FILE:-ur_gello.yaml}
+      - CONFIG_FILE=/gello_ws/active_config.yaml
       - GELLO_TOPIC_NAMESPACE=${GELLO_TOPIC_NAMESPACE:-}
-      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-25}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
       - ROS_DISTRO=${ROS_DISTRO:-jazzy}
       - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_zenoh_cpp}
       - ROS_AUTOMATIC_DISCOVERY_RANGE=${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}
 
     volumes:
       - /dev/serial:/dev/serial:ro
-      - ./config:/gello_ws/config:ro
+      - ${CONFIG_PATH:-./config/ur_gello.yaml}:/gello_ws/active_config.yaml:ro
       - ./wrapper:/gello_ws/wrapper:ro
