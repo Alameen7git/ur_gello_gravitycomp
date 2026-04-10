@@ -5,25 +5,31 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 ENV_FILE="${1:-.env}"
-if [ -f "$ENV_FILE" ]; then
-    set -a
-    source "$ENV_FILE"
-    set +a
+if [[ ! -f "$ENV_FILE" ]]; then
+    echo "ERROR: Env file not found: $ENV_FILE"
+    exit 1
 fi
+set -a
+source "$ENV_FILE"
+set +a
 
 CONTAINER_NAME=${CONTAINER_NAME:-gello_${RIG_ID:-000}}
 
 # Resolve CONFIG_PATH (the host path to the YAML mounted into the container):
 #   1. CONFIG_YAML in env  → resolve relative to the env file's directory (external configs)
 #   2. CONFIG_FILE in env  → resolve relative to this repo's config/ dir (legacy local configs)
-#   3. Neither set          → fall back to config/ur_gello.yaml
+#   3. Neither set          → fall back to config/ur_gello.yaml (only when no env file was passed)
 if [[ -n "${CONFIG_YAML:-}" ]]; then
     ENV_DIR="$(cd "$(dirname "$(readlink -f "$ENV_FILE")")" && pwd)"
     export CONFIG_PATH="${ENV_DIR}/${CONFIG_YAML}"
 elif [[ -n "${CONFIG_FILE:-}" ]]; then
     export CONFIG_PATH="${SCRIPT_DIR}/config/${CONFIG_FILE}"
+elif [[ -n "$1" ]]; then
+    echo "ERROR: Env file '$ENV_FILE' does not set CONFIG_YAML or CONFIG_FILE"
+    exit 1
+else
+    CONFIG_PATH="${SCRIPT_DIR}/config/ur_gello.yaml"
 fi
-CONFIG_PATH="${CONFIG_PATH:-${SCRIPT_DIR}/config/ur_gello.yaml}"
 export CONFIG_PATH
 
 if [[ ! -f "$CONFIG_PATH" ]]; then
